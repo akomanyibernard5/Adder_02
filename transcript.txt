@@ -1,25 +1,25 @@
 === Test 1: Simple integer literal ===
-$ cat test/37.snek
-37
+$ cat test/simple.snek
+42
 
-$ cargo run -- test/37.snek test/37.s
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
-     Running `target/debug/adder test/37.snek test/37.s`
+$ cargo run -- test/simple.snek test/simple.s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running `target/debug/boa test/simple.snek test/simple.s`
 
-$ cat test/37.s
+$ cat test/simple.s
 section .text
 global our_code_starts_here
 our_code_starts_here:
-  mov rax, 37
+mov rax, 42
   ret
 
-$ make test/37.run
-nasm -f macho64 test/37.s -o runtime/our_code.o
+$ make test/simple.run
+nasm -f macho64 test/simple.s -o runtime/our_code.o
 ar rcs runtime/libour_code.a runtime/our_code.o
-rustc --target x86_64-apple-darwin -L runtime runtime/start.rs -o test/37.run
+rustc --target x86_64-apple-darwin -L runtime runtime/start.rs -o test/simple.run
 
-$ ./test/37.run
-37
+$ ./test/simple.run
+42
 
 === Test 2: Nested add1 operations ===
 $ cat test/add.snek
@@ -27,15 +27,15 @@ $ cat test/add.snek
 
 $ cargo run -- test/add.snek test/add.s
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
-     Running `target/debug/adder test/add.snek test/add.s`
+     Running `target/debug/boa test/add.snek test/add.s`
 
 $ cat test/add.s
 section .text
 global our_code_starts_here
 our_code_starts_here:
-  mov rax, 5
-  add rax, 1
-  add rax, 1
+mov rax, 5
+add rax, 1
+add rax, 1
   ret
 
 $ make test/add.run
@@ -46,20 +46,21 @@ rustc --target x86_64-apple-darwin -L runtime runtime/start.rs -o test/add.run
 $ ./test/add.run
 7
 
-=== Test 3: Sub1 operation ===
+=== Test 3: sub1 operation ===
 $ cat test/sub.snek
-(sub1 10)
+(sub1 (add1 5))
 
 $ cargo run -- test/sub.snek test/sub.s
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
-     Running `target/debug/adder test/sub.snek test/sub.s`
+     Running `target/debug/boa test/sub.snek test/sub.s`
 
 $ cat test/sub.s
 section .text
 global our_code_starts_here
 our_code_starts_here:
-  mov rax, 10
-  sub rax, 1
+mov rax, 5
+add rax, 1
+sub rax, 1
   ret
 
 $ make test/sub.run
@@ -68,71 +69,21 @@ ar rcs runtime/libour_code.a runtime/our_code.o
 rustc --target x86_64-apple-darwin -L runtime runtime/start.rs -o test/sub.run
 
 $ ./test/sub.run
-9
+5
 
-=== Test 4: Negate positive number ===
-$ cat test/neg1.snek
-(negate 7)
-
-$ cargo run -- test/neg1.snek test/neg1.s
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
-     Running `target/debug/adder test/neg1.snek test/neg1.s`
-
-$ cat test/neg1.s
-section .text
-global our_code_starts_here
-our_code_starts_here:
-  mov rax, 7
-  neg rax
-  ret
-
-$ make test/neg1.run
-nasm -f macho64 test/neg1.s -o runtime/our_code.o
-ar rcs runtime/libour_code.a runtime/our_code.o
-rustc --target x86_64-apple-darwin -L runtime runtime/start.rs -o test/neg1.run
-
-$ ./test/neg1.run
--7
-
-=== Test 5: Complex nested expression ===
-$ cat test/nested1.snek
-(add1 (sub1 (add1 5)))
-
-$ cargo run -- test/nested1.snek test/nested1.s
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
-     Running `target/debug/adder test/nested1.snek test/nested1.s`
-
-$ cat test/nested1.s
-section .text
-global our_code_starts_here
-our_code_starts_here:
-  mov rax, 5
-  add rax, 1
-  sub rax, 1
-  add rax, 1
-  ret
-
-$ make test/nested1.run
-nasm -f macho64 test/nested1.s -o runtime/our_code.o
-ar rcs runtime/libour_code.a runtime/our_code.o
-rustc --target x86_64-apple-darwin -L runtime runtime/start.rs -o test/nested1.run
-
-$ ./test/nested1.run
-6
-
-=== Test 6: Negative number literal ===
+=== Test 4: Negative number literal ===
 $ cat test/negative.snek
 -10
 
 $ cargo run -- test/negative.snek test/negative.s
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
-     Running `target/debug/adder test/negative.snek test/negative.s`
+     Running `target/debug/boa test/negative.snek test/negative.s`
 
 $ cat test/negative.s
 section .text
 global our_code_starts_here
 our_code_starts_here:
-  mov rax, -10
+mov rax, -10
   ret
 
 $ make test/negative.run
@@ -143,19 +94,19 @@ rustc --target x86_64-apple-darwin -L runtime runtime/start.rs -o test/negative.
 $ ./test/negative.run
 -10
 
-=== Test 7: Maximum 32-bit integer ===
+=== Test 5: Maximum 32-bit integer ===
 $ cat test/max-int.snek
 2147483647
 
 $ cargo run -- test/max-int.snek test/max-int.s
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
-     Running `target/debug/adder test/max-int.snek test/max-int.s`
+     Running `target/debug/boa test/max-int.snek test/max-int.s`
 
 $ cat test/max-int.s
 section .text
 global our_code_starts_here
 our_code_starts_here:
-  mov rax, 2147483647
+mov rax, 2147483647
   ret
 
 $ make test/max-int.run
@@ -166,19 +117,19 @@ rustc --target x86_64-apple-darwin -L runtime runtime/start.rs -o test/max-int.r
 $ ./test/max-int.run
 2147483647
 
-=== Test 8: Minimum 32-bit integer ===
+=== Test 6: Minimum 32-bit integer ===
 $ cat test/min-int.snek
 -2147483648
 
 $ cargo run -- test/min-int.snek test/min-int.s
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
-     Running `target/debug/adder test/min-int.snek test/min-int.s`
+     Running `target/debug/boa test/min-int.snek test/min-int.s`
 
 $ cat test/min-int.s
 section .text
 global our_code_starts_here
 our_code_starts_here:
-  mov rax, -2147483648
+mov rax, -2147483648
   ret
 
 $ make test/min-int.run
@@ -189,126 +140,239 @@ rustc --target x86_64-apple-darwin -L runtime runtime/start.rs -o test/min-int.r
 $ ./test/min-int.run
 -2147483648
 
-=== Test 9: Add1 with negative number ===
-$ cat test/add1-neg.snek
-(add1 -5)
+=== Test 7: Binary operator — addition and multiplication ===
+$ cat test/binop.snek
+(+ (* 2 3) 3)
 
-$ cargo run -- test/add1-neg.snek test/add1-neg.s
+$ cargo run -- test/binop.snek test/binop.s
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
-     Running `target/debug/adder test/add1-neg.snek test/add1-neg.s`
+     Running `target/debug/boa test/binop.snek test/binop.s`
 
-$ cat test/add1-neg.s
+$ cat test/binop.s
 section .text
 global our_code_starts_here
 our_code_starts_here:
-  mov rax, -5
-  add rax, 1
+mov rax, 2
+mov [rsp-16], rax
+mov rax, 3
+imul rax, [rsp-16]
+mov [rsp-16], rax
+mov rax, 3
+add rax, [rsp-16]
   ret
 
-$ make test/add1-neg.run
-nasm -f macho64 test/add1-neg.s -o runtime/our_code.o
+$ make test/binop.run
+nasm -f macho64 test/binop.s -o runtime/our_code.o
 ar rcs runtime/libour_code.a runtime/our_code.o
-rustc --target x86_64-apple-darwin -L runtime runtime/start.rs -o test/add1-neg.run
+rustc --target x86_64-apple-darwin -L runtime runtime/start.rs -o test/binop.run
 
-$ ./test/add1-neg.run
--4
+$ ./test/binop.run
+9
 
-=== Test 10: Negate negative number ===
-$ cat test/negate-neg.snek
-(negate -7)
+=== Test 8: Binary operator — subtraction order (a - b) ===
+$ cat test/sub_order.snek
+(- 10 3)
 
-$ cargo run -- test/negate-neg.snek test/negate-neg.s
+$ cargo run -- test/sub_order.snek test/sub_order.s
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
-     Running `target/debug/adder test/negate-neg.snek test/negate-neg.s`
+     Running `target/debug/boa test/sub_order.snek test/sub_order.s`
 
-$ cat test/negate-neg.s
+$ cat test/sub_order.s
 section .text
 global our_code_starts_here
 our_code_starts_here:
-  mov rax, -7
-  neg rax
+mov rax, 10
+mov [rsp-16], rax
+mov rax, 3
+mov rbx, rax
+mov rax, [rsp-16]
+sub rax, rbx
   ret
 
-$ make test/negate-neg.run
-nasm -f macho64 test/negate-neg.s -o runtime/our_code.o
+$ make test/sub_order.run
+nasm -f macho64 test/sub_order.s -o runtime/our_code.o
 ar rcs runtime/libour_code.a runtime/our_code.o
-rustc --target x86_64-apple-darwin -L runtime runtime/start.rs -o test/negate-neg.run
+rustc --target x86_64-apple-darwin -L runtime runtime/start.rs -o test/sub_order.run
 
-$ ./test/negate-neg.run
+$ ./test/sub_order.run
 7
 
-=== Test 11: Triple negation ===
-$ cat test/triple-neg.snek
-(negate (negate (negate 2)))
+=== Test 9: Let binding — single variable ===
+$ cat test/let_simple.snek
+(let ((x 5)) (+ x x))
 
-$ cargo run -- test/triple-neg.snek test/triple-neg.s
+$ cargo run -- test/let_simple.snek test/let_simple.s
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
-     Running `target/debug/adder test/triple-neg.snek test/triple-neg.s`
+     Running `target/debug/boa test/let_simple.snek test/let_simple.s`
 
-$ cat test/triple-neg.s
+$ cat test/let_simple.s
 section .text
 global our_code_starts_here
 our_code_starts_here:
-  mov rax, 2
-  neg rax
-  neg rax
-  neg rax
+mov rax, 5
+mov [rsp-16], rax
+
+mov rax, [rsp-16]
+mov [rsp-24], rax
+mov rax, [rsp-16]
+add rax, [rsp-24]
   ret
 
-$ make test/triple-neg.run
-nasm -f macho64 test/triple-neg.s -o runtime/our_code.o
+$ make test/let_simple.run
+nasm -f macho64 test/let_simple.s -o runtime/our_code.o
 ar rcs runtime/libour_code.a runtime/our_code.o
-rustc --target x86_64-apple-darwin -L runtime runtime/start.rs -o test/triple-neg.run
+rustc --target x86_64-apple-darwin -L runtime runtime/start.rs -o test/let_simple.run
 
-$ ./test/triple-neg.run
--2
+$ ./test/let_simple.run
+10
 
-=== Test 12: Sub1 from zero ===
-$ cat test/sub1-zero.snek
-(sub1 0)
+=== Test 10: Let binding — multiple variables ===
+$ cat test/let_multi.snek
+(let ((x 5) (y 6)) (+ x y))
 
-$ cargo run -- test/sub1-zero.snek test/sub1-zero.s
+$ cargo run -- test/let_multi.snek test/let_multi.s
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
-     Running `target/debug/adder test/sub1-zero.snek test/sub1-zero.s`
+     Running `target/debug/boa test/let_multi.snek test/let_multi.s`
 
-$ cat test/sub1-zero.s
+$ cat test/let_multi.s
 section .text
 global our_code_starts_here
 our_code_starts_here:
-  mov rax, 0
-  sub rax, 1
+mov rax, 5
+mov [rsp-16], rax
+mov rax, 6
+mov [rsp-24], rax
+
+mov rax, [rsp-16]
+mov [rsp-32], rax
+mov rax, [rsp-24]
+add rax, [rsp-32]
   ret
 
-$ make test/sub1-zero.run
-nasm -f macho64 test/sub1-zero.s -o runtime/our_code.o
+$ make test/let_multi.run
+nasm -f macho64 test/let_multi.s -o runtime/our_code.o
 ar rcs runtime/libour_code.a runtime/our_code.o
-rustc --target x86_64-apple-darwin -L runtime runtime/start.rs -o test/sub1-zero.run
+rustc --target x86_64-apple-darwin -L runtime runtime/start.rs -o test/let_multi.run
 
-$ ./test/sub1-zero.run
--1
+$ ./test/let_multi.run
+11
 
-=== Test 13: Complex nested with max int ===
-$ cat test/big.snek
-(add1 (sub1 (negate 2147483647)))
+=== Test 11: Let binding — later binding references earlier ===
+$ cat test/let_chain.snek
+(let ((x 10) (y (+ x 5))) (* x y))
 
-$ cargo run -- test/big.snek test/big.s
+$ cargo run -- test/let_chain.snek test/let_chain.s
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
-     Running `target/debug/adder test/big.snek test/big.s`
+     Running `target/debug/boa test/let_chain.snek test/let_chain.s`
 
-$ cat test/big.s
+$ cat test/let_chain.s
 section .text
 global our_code_starts_here
 our_code_starts_here:
-  mov rax, 2147483647
-  neg rax
-  sub rax, 1
-  add rax, 1
+mov rax, 10
+mov [rsp-16], rax
+mov rax, [rsp-16]
+mov [rsp-24], rax
+mov rax, 5
+add rax, [rsp-24]
+mov [rsp-24], rax
+
+mov rax, [rsp-16]
+mov [rsp-32], rax
+mov rax, [rsp-24]
+imul rax, [rsp-32]
   ret
 
-$ make test/big.run
-nasm -f macho64 test/big.s -o runtime/our_code.o
+$ make test/let_chain.run
+nasm -f macho64 test/let_chain.s -o runtime/our_code.o
 ar rcs runtime/libour_code.a runtime/our_code.o
-rustc --target x86_64-apple-darwin -L runtime runtime/start.rs -o test/big.run
+rustc --target x86_64-apple-darwin -L runtime runtime/start.rs -o test/let_chain.run
 
-$ ./test/big.run
--2147483647
+$ ./test/let_chain.run
+150
+
+=== Test 12: Nested let expressions ===
+$ cat test/nested.snek
+(let ((a 1) (b 2)) (let ((c (+ a b))) (* c c)))
+
+$ cargo run -- test/nested.snek test/nested.s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running `target/debug/boa test/nested.snek test/nested.s`
+
+$ cat test/nested.s
+section .text
+global our_code_starts_here
+our_code_starts_here:
+mov rax, 1
+mov [rsp-16], rax
+mov rax, 2
+mov [rsp-24], rax
+
+mov rax, [rsp-16]
+mov [rsp-32], rax
+mov rax, [rsp-24]
+add rax, [rsp-32]
+mov [rsp-32], rax
+
+mov rax, [rsp-32]
+mov [rsp-40], rax
+mov rax, [rsp-32]
+imul rax, [rsp-40]
+  ret
+
+$ make test/nested.run
+nasm -f macho64 test/nested.s -o runtime/our_code.o
+ar rcs runtime/libour_code.a runtime/our_code.o
+rustc --target x86_64-apple-darwin -L runtime runtime/start.rs -o test/nested.run
+
+$ ./test/nested.run
+9
+
+=== Test 13: Shadowing — inner let shadows outer binding ===
+$ cat test/shadow.snek
+(let ((x 5)) (let ((x 10)) x))
+
+$ cargo run -- test/shadow.snek test/shadow.s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running `target/debug/boa test/shadow.snek test/shadow.s`
+
+$ cat test/shadow.s
+section .text
+global our_code_starts_here
+our_code_starts_here:
+mov rax, 5
+mov [rsp-16], rax
+
+mov rax, 10
+mov [rsp-24], rax
+
+mov rax, [rsp-24]
+  ret
+
+$ make test/shadow.run
+nasm -f macho64 test/shadow.s -o runtime/our_code.o
+ar rcs runtime/libour_code.a runtime/our_code.o
+rustc --target x86_64-apple-darwin -L runtime runtime/start.rs -o test/shadow.run
+
+$ ./test/shadow.run
+10
+
+=== Test 14: Error — duplicate binding in same let ===
+$ cat test/error/dup_bind.snek
+(let ((x 5) (x 6)) (+ x x))
+
+$ cargo run -- test/error/dup_bind.snek /dev/null
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running `target/debug/boa test/error/dup_bind.snek /dev/null`
+thread 'main' panicked at src/main.rs:140:21:
+Duplicate binding
+
+=== Test 15: Error — unbound variable ===
+$ cat test/error/unbound.snek
+(+ x 1)
+
+$ cargo run -- test/error/unbound.snek /dev/null
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running `target/debug/boa test/error/unbound.snek /dev/null`
+thread 'main' panicked at src/main.rs:95:25:
+Unbound variable identifier x
