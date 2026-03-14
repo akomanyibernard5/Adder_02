@@ -366,6 +366,7 @@ $ cargo run -- test/error/dup_bind.snek /dev/null
      Running `target/debug/boa test/error/dup_bind.snek /dev/null`
 thread 'main' panicked at src/main.rs:140:21:
 Duplicate binding
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
 === Test 15: Error — unbound variable ===
 $ cat test/error/unbound.snek
@@ -376,3 +377,4 @@ $ cargo run -- test/error/unbound.snek /dev/null
      Running `target/debug/boa test/error/unbound.snek /dev/null`
 thread 'main' panicked at src/main.rs:95:25:
 Unbound variable identifier x
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
